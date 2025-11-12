@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>🎮 MathQuest Ultimate — Complete Edition</title>
+<script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+:root{--p1:#a855f7;--p2:#ec4899;--p3:#22d3ee;--p4:#34d399;--p5:#f59e0b;--bg1:#f8fafc;--bg2:#eef2ff;--card:#ffffff;--ink:#0f172a;--mut:#64748b;--ok:#16a34a;--err:#ef4444}
+[data-theme="dark"]{--bg1:#0b1020;--bg2:#111827;--card:#0f172a;--ink:#e2e8f0;--mut:#94a3b8}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body,#root{height:100%}body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Inter,Arial,sans-serif;background:linear-gradient(135deg,var(--bg1),var(--bg2));color:var(--ink)}
+.container{max-width:1100px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:2px solid rgba(100,116,139,.15);border-radius:18px;box-shadow:0 10px 30px rgba(2,6,23,.15)}
+.btn{border:none;border-radius:12px;padding:12px 16px;font-weight:700;cursor:pointer;transition:.2s}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn-prim{background:linear-gradient(135deg,var(--p1),var(--p2));color:#fff}
+.btn-sec{background:transparent;border:2px solid var(--p1);color:var(--ink)}
+.btn-ghost{background:rgba(148,163,184,.15);color:var(--ink)}
+.badge{display:inline-flex;gap:6px;align-items:center;padding:6px 10px;border-radius:999px;font-weight:700;font-size:12px}
+.b-heart{background:linear-gradient(135deg,#fb7185,#ef4444);color:#fff}
+.b-coin{background:linear-gradient(135deg,#fde047,#f59e0b)}
+.b-xp{background:linear-gradient(135deg,#a855f7,#ec4899);color:#fff}
+.b-streak{background:linear-gradient(135deg,#f97316,#ef4444);color:#fff}
+.top{display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.top .brand{display:flex;gap:10px;align-items:center}
+.logo{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,var(--p1),var(--p2));color:#fff;font-size:22px}
+.top .stats{display:flex;gap:8px;flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+@media(max-width:920px){.grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:520px){.grid{grid-template-columns:1fr}}
+.tile{padding:18px;border-radius:16px;border:2px solid rgba(100,116,139,.15);cursor:pointer;transition:.2s}
+.tile:hover{transform:translateY(-2px)}
+.section{padding:16px}
+.h1{font-size:26px;font-weight:900;margin-bottom:6px}
+.mut{color:var(--mut);font-size:14px}
+.levels{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.lv{padding:14px;border-radius:14px;border:2px solid rgba(100,116,139,.15);cursor:pointer;transition:.2s;background:rgba(148,163,184,.08)}
+.lv:hover{transform:translateY(-3px)}
+.lv.curr{outline:3px solid var(--p1)}
+.lv.done{background:rgba(52,211,153,.15);border-color:rgba(52,211,153,.5)}
+.lv .big{font-size:34px;text-align:center}
+.lv .t{font-weight:800;text-align:center}
+.lv .s{font-size:12px;text-align:center;color:var(--mut)}
+.lv .boss{position:absolute;margin-left:6px;margin-top:6px;background:linear-gradient(135deg,#fb7185,#f59e0b);color:#fff;padding:2px 8px;border-radius:999px;font-size:10px;font-weight:900}
+.center{display:flex;align-items:center;justify-content:center}
+.modal-bg{position:fixed;inset:0;background:rgba(2,6,23,.6);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+.modal{max-width:900px;width:100%;max-height:86vh;overflow:auto}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.sep{height:12px}
+.bar{height:12px;background:rgba(148,163,184,.25);border-radius:999px;overflow:hidden}
+.fill{height:100%;background:linear-gradient(90deg,var(--p1),var(--p2))}
+.qcard{padding:18px}
+.qtitle{font-weight:900;font-size:18px;margin-bottom:8px}
+.qvis{border-radius:14px;padding:18px;background:linear-gradient(135deg,rgba(56,189,248,.25),rgba(34,197,94,.25));font-size:34px;text-align:center;margin:10px 0}
+.choices{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.choice{padding:14px;border-radius:12px;border:2px solid transparent;background:linear-gradient(135deg,#8b5cf6,#ec4899);color:#fff;font-weight:900;cursor:pointer;transition:.15s}
+.choice:hover{transform:translateY(-2px)}
+.choice.elim{opacity:.25;pointer-events:none;text-decoration:line-through}
+.msg{padding:10px;border-radius:10px;font-weight:800}
+.msg.ok{background:rgba(34,197,94,.18);border:2px solid rgba(34,197,94,.5)}
+.msg.err{background:rgba(239,68,68,.18);border:2px solid rgba(239,68,68,.5)}
+.small{font-size:12px}
+.shop-item{padding:14px;border-radius:14px;border:2px solid rgba(100,116,139,.15);display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.ach{padding:12px;border-radius:14px;border:2px solid rgba(100,116,139,.15)}
+.ach.unlock{background:rgba(52,211,153,.15);border-color:rgba(52,211,153,.5)}
+/* Floating BG bits */
+.bg-floats{position:fixed;inset:0;pointer-events:none;z-index:-1;overflow:hidden}
+.float{position:absolute;width:120px;height:120px;border-radius:24px;filter:blur(18px);opacity:.18;animation:f 18s linear infinite}
+.float.a{left:6%;top:12%;background:conic-gradient(from 0deg,var(--p1),transparent)}
+.float.b{right:10%;top:40%;background:conic-gradient(from 0deg,var(--p2),transparent);animation-duration:22s}
+.float.c{left:30%;bottom:8%;background:conic-gradient(from 0deg,var(--p3),transparent);animation-duration:26s}
+@keyframes f{0%{transform:translateY(0) rotate(0)}50%{transform:translateY(-30px) rotate(180deg)}100%{transform:translateY(0) rotate(360deg)}}
+/* confetti/particles */
+.confetti{position:fixed;width:8px;height:8px;pointer-events:none;border-radius:2px;z-index:9999;animation:fall 900ms ease-out forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg);opacity:0}}
+.particle{position:fixed;pointer-events:none;z-index:9999;font-size:22px;animation:burst 700ms ease-out forwards}
+@keyframes burst{to{transform:translateY(-80px) scale(.2);opacity:0}}
+.switch{display:inline-flex;align-items:center;gap:8px}
+.switch input{width:44px;height:22px;appearance:none;background:#94a3b8;border-radius:999px;position:relative;outline:none;cursor:pointer;transition:.2s}
+.switch input:checked{background:linear-gradient(135deg,var(--p1),var(--p2))}
+.switch input::after{content:"";position:absolute;width:18px;height:18px;background:#fff;border-radius:999px;top:2px;left:2px;transition:.2s}
+.switch input:checked::after{left:24px}
+</style>
+</head>
+<body>
+<div id="root" class="container"></div>
+<div class="bg-floats"><div class="float a"></div><div class="float b"></div><div class="float c"></div></div>
+
+<script type="text/babel">
+const {useState,useEffect,useRef} = React;
+const STORAGE='mathquest_ultimate_v2';
+const MAX_LEVEL=50, START_LIVES=5;
+
+/* ---------- utilities ---------- */
+const rand=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+
+/* ---------- sounds ---------- */
+function playTone(type){
+  try{
+    const ctx=new (window.AudioContext||window.webkitAudioContext)(),osc=ctx.createOscillator(),g=ctx.createGain();
+    osc.connect(g);g.connect(ctx.destination);
+    const f={correct:720,wrong:200,coin:980,power:560,boss:130};
+    osc.frequency.value=f[type]||440;osc.type=type==='boss'?'sawtooth':'sine';
+    g.gain.setValueAtTime(.25,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.01,ctx.currentTime+.25);
+    osc.start();osc.stop(ctx.currentTime+.25);
+  }catch(e){}
+}
+function bossMusic(on){
+  if(on){
+    if(!window.__boss_ctx){
+      try{
+        const ctx=new (window.AudioContext||window.webkitAudioContext)();
+        const o1=ctx.createOscillator(),o2=ctx.createOscillator(),g=ctx.createGain();
+        o1.type='sawtooth';o2.type='triangle';o1.frequency.value=110;o2.frequency.value=220;
+        o1.connect(g);o2.connect(g);g.connect(ctx.destination);g.gain.value=.05;o1.start();o2.start();
+        window.__boss_ctx={ctx,o1,o2,g};
+      }catch(e){}
+    }
+  }else{
+    if(window.__boss_ctx){const {ctx,o1,o2,g}=window.__boss_ctx;o1.stop();o2.stop();ctx.close();window.__boss_ctx=null;}
+  }
+}
+
+/* ---------- FX ---------- */
+function confetti(){
+  const colors=['#a855f7','#ec4899','#22d3ee','#34d399','#f59e0b'];
+  for(let i=0;i<24;i++){
+    const c=document.createElement('div');c.className='confetti';
+    c.style.left=Math.random()*100+'%';c.style.top='-10px';c.style.background=colors[i%colors.length];
+    c.style.transform=`translateY(0) rotate(${rand(0,360)}deg)`;c.style.animationDelay=(Math.random()*150)+'ms';
+    document.body.appendChild(c);setTimeout(()=>c.remove(),1200);
+  }
+}
+function burst(x,y,emoji='⭐'){const p=document.createElement('div');p.className='particle';p.textContent=emoji;p.style.left=x+'px';p.style.top=y+'px';document.body.appendChild(p);setTimeout(()=>p.remove(),800)}
+
+/* ---------- content ---------- */
+const LEVELS=Array.from({length:MAX_LEVEL},(_,i)=>i+1).map(id=>{
+  const topics=["Toplama","Çıkarma","Çarpma","Bölme","Zihinden","Sıralama","Kesir","Ondalık","Tam Sayı","Çarpan-Kat","Asal","EBOB","EKOK","Oran","Orantı","Yüzde","Cebir","Denklem","Eşitsizlik","Üs","Karekök","Üçgen","Pisagor","Olasılık","Final"];
+  const t = id<=5?["Toplama","Çıkarma","Toplama","Çıkarma","Karışık"][id-1]
+    : id<=10?["Çarpma","Bölme","Bölme","Zihinden","Sıralama"][id-6]
+    : id<=20?"Kesir"
+    : id<=25?["Ondalık","Ondalık","Ondalık","Ondalık","Dönüşüm"][id-21]
+    : id<=30?"Tam Sayı"
+    : id<=35?["Çarpan-Kat","Asal","EBOB","EKOK","EBOB-EKOK"][id-31]
+    : id<=40?["Oran","Orantı","Oran","Yüzde","Oran-Yüzde"][id-36]
+    : id<=45?["Cebir","Denklem","Eşitsizlik","Üs","Cebir"][id-41]
+    : id<=49?["Karekök","Üçgen","Pisagor","Olasılık"][id-46]
+    : "Final";
+  const titles={
+    1:"2 Basamak Toplama",2:"2 Basamak Çıkarma",3:"3 Basamak Toplama",4:"3 Basamak Çıkarma",5:"Dört İşlem Boss",
+    6:"Tek Basamak Çarpma",7:"Basit Bölme",8:"Bölme (Kalan Yok)",9:"Zihinden İşlemler",10:"İşlem Sırası Boss",
+    11:"Kesirlere Giriş",12:"Kesir Karşılaştırma",13:"Denk Kesirler",14:"Kesir Sayı Doğrusu",15:"Kesir Boss",
+    16:"Kesir Toplama",17:"Kesir Çıkarma",18:"Kesir Çarpma",19:"Kesir Bölme",20:"Kesir İşlem Boss",
+    21:"Ondalık Giriş",22:"Ondalık Karşılaştırma",23:"Ondalık Toplama",24:"Ondalık Çarpma",25:"Ondalık-Kesir Boss",
+    26:"Tam Sayılar Giriş",27:"Tam Sayı Toplama",28:"Tam Sayı Çıkarma",29:"Tam Sayı Karışık",30:"Tam Sayı Boss",
+    31:"Çarpanlar ve Katlar",32:"Asal Sayılar",33:"EBOB",34:"EKOK",35:"EBOB-EKOK Boss",
+    36:"Oran",37:"Orantı",38:"Oran Problemi",39:"Yüzde",40:"Oran-Yüzde Boss",
+    41:"Cebirsel İfade",42:"Basit Denklem",43:"Eşitsizlik",44:"Üslü Sayı",45:"Cebir-Üs Boss",
+    46:"Karekök",47:"Üçgen Çeşitleri",48:"Pisagor",49:"Olasılık",50:"FINAL BOSS"
+  }[id]||`Seviye ${id}`;
+  const icons=["🎯","🎈","📦","🍄","👑","🧁","🎂","🧠","🤖","🍕","📏","💵","🌡️","💧","💰","🗻","⛷️","🧱","⚖️","📐","💯","🔤","√","▲","📐","🎲","👑"];
+  return {id,title:titles,icon:icons[(id-1)%icons.length],topic:t,boss:[5,10,15,20,25,30,35,40,45,50].includes(id)};
+});
+
+const ACHS=[
+  {id:'first',name:'İlk Adım',desc:'İlk soruyu çözdün',icon:'🎯',xp:50},
+  {id:'score1k',name:'1000 Puan',desc:'1K puan',icon:'⭐',xp:150},
+  {id:'score5k',name:'5000 Puan',desc:'5K puan',icon:'🌟',xp:500},
+  {id:'boss1',name:'İlk Boss',desc:'İlk bossu yendin',icon:'🏆',xp:200},
+  {id:'perfect5',name:'Mükemmel Seri',desc:'5 doğru üst üste',icon:'💎',xp:250},
+  {id:'lvl10',name:'Seviye 10',desc:'10. seviyeye ulaştın',icon:'🎓',xp:150},
+  {id:'lvl25',name:'Yarı Yol',desc:'25. seviyeye ulaştın',icon:'🎪',xp:300},
+  {id:'lvl50',name:'Büyük Final',desc:'50. seviyeyi tamamladın',icon:'🏅',xp:1000},
+  {id:'practice100',name:'Pratik Ustası',desc:'100 pratik',icon:'📚',xp:300},
+  {id:'speedster',name:'Hız Canavarı',desc:'10 hızlı çözüm',icon:'⚡',xp:200}
+];
+
+const POWERUPS=[
+  {id:'50-50',name:'50-50',icon:'✂️',desc:'2 yanlış şıkkı ele',cost:15},
+  {id:'freeze',name:'Zaman Durdur',icon:'⏸️',desc:'+30 sn',cost:20},
+  {id:'shield',name:'Kalkan',icon:'🛡️',desc:'Bir hata affı',cost:25},
+  {id:'skip',name:'Atla',icon:'⏭️',desc:'Soruyu geç',cost:25},
+];
+
+/* ---------- question generator (simple but level-aware) ---------- */
+function genQuestion(level){
+  const L=LEVELS[level-1];
+  // areas
+  if(level<=5){ // + / -
+    const a=rand(10,99),b=rand(5,50);const op=(level===1||level===3)?'+':'-';
+    const ans=op==='+'?a+b:Math.max(0,a-b);
+    return pack(`${a} ${op} ${b} = ?`,ans,[ans,ans+rand(1,5),Math.max(0,ans-rand(1,5)),ans+rand(6,10)],L);
+  }
+  if(level<=10){ // × ÷ mix
+    const a=rand(2,12),b=rand(2,9);const op=level<=8?(level===6?'×':'÷'):['+','-','×','÷'][rand(0,3)];
+    const ans=op==='×'?a*b:op==='÷'?a:op==='+'?a+b:Math.max(0,a-b);
+    const display=op==='÷'?`${a*b} ÷ ${b} = ?`:`${a} ${op} ${b} = ?`;
+    return pack(display,ans,[ans,ans+1,Math.max(0,ans-1),ans+2],L);
+  }
+  if(level<=20){ // fractions compare/simplify (very simple for demo)
+    const den=rand(2,9),num=rand(1,den-1);
+    const ans=num; // "pay kaç?" basitleştirilmiş hali örnek
+    return {text:`${num}/${den} kesrinde pay kaç?`,answer:ans,choices:shuffle([ans,ans+1,Math.max(1,ans-1),den]),explanation:`Pay = ${num}`,steps:[`Kesir: ${num}/${den}`,`Pay = ${num}`],xp:L.boss?130:30,coins:L.boss?30:7,levelId:level,boss:L.boss};
+  }
+  if(level<=25){ // decimals
+    const a=(rand(10,999)/10).toFixed(1),b=(rand(10,999)/10).toFixed(1);
+    const ans=Number(a)+Number(b);
+    return pack(`${a} + ${b} = ?`,+ans.toFixed(1),[+ans.toFixed(1),+(ans+0.1).toFixed(1),+(ans-0.1).toFixed(1),+(ans+0.3).toFixed(1)],L);
+  }
+  if(level<=30){ // integers
+    const a=rand(-20,20),b=rand(-20,20);const ans=a+b;
+    return pack(`${a} + ${b} = ?`,ans,[ans,ans+1,ans-1,ans+2],L);
+  }
+  if(level<=35){ // gcd/lcm
+    const a=rand(6,20),b=rand(6,20);
+    if(level===33){ // EBOB
+      const g=(x,y)=>y?g(y,x%y):x;const ans=g(a,b);
+      return pack(`${a} ve ${b} sayılarının EBOB'u?`,ans,[ans,ans+1,Math.max(1,ans-1),ans+2],L);
+    }
+    if(level===34){ // EKOK
+      const g=(x,y)=>y?g(y,x%y):x;const l=a*b/g(a,b);
+      return pack(`${a} ve ${b} sayılarının EKOK'u?`,l,[l,l+1,Math.max(1,l-1),l+2],L);
+    }
+    return pack(`${a}+${b} = ?`,a+b,[a+b,a+b+1,a+b-1,a+b+2],L);
+  }
+  if(level<=40){ // ratio & percent
+    if(level===39){ // %
+      const p=rand(5,60),n=rand(50,200),ans=Math.round(n*p/100);
+      return pack(`${n}'in %${p} kaçı?`,ans,[ans,ans+rand(1,5),Math.max(0,ans-rand(1,5)),ans+rand(6,9)],L);
+    }
+    const a=rand(2,9),b=rand(2,9);return pack(`Oran: ${a}:${b} sadele?`,`${a}:${b}`,[`${a}:${b}`,`${a*2}:${b*2}`,`${a}:${b*2}`,`${a+1}:${b}`],L);
+  }
+  if(level<=45){ // algebra / power
+    if(level===44){const a=rand(2,6),b=rand(2,4);const ans=a**b;return pack(`${a}^${b} = ?`,ans,[ans,ans+1,ans-1,ans+2],L)}
+    const x=rand(2,9),y=rand(2,9),ans=x;return pack(`${x} + y = ${x+y}. x=?`,ans,[ans,ans+1,ans-1,ans+2],L);
+  }
+  if(level<=49){ // geometry/prob
+    if(level===48){const a=rand(3,9),b=rand(4,10);const c=Math.round(Math.sqrt(a*a+b*b));return pack(`a=${a}, b=${b}, c=? (Pisagor)`,c,[c,c+1,Math.max(1,c-1),c+2],L)}
+    const good=rand(1,5),all=good+rand(1,5);const ans=+(good/all).toFixed(2);return pack(`${all} topluluktan ${good} isabet olasılığı?`,ans,[ans,+(ans+.05).toFixed(2),+(Math.max(0,ans-.05)).toFixed(2),+(ans+.1).toFixed(2)],L);
+  }
+  // final
+  const a=rand(20,60),b=rand(20,60),ans=a+b;return pack(`${a}+${b}=?`,ans,[ans,ans+1,ans-1,ans+3],LEVELS[level-1]);
+}
+function pack(text,answer,choices,L){
+  return {text,answer,choices:shuffle(choices),explanation:`Cevap: ${answer}`,steps:[`Adım adım çöz`,`Sonuç = ${answer}`],xp:L.boss?150:40,coins:L.boss?35:8,levelId:L.id,boss:L.boss}
+}
+
+/* ---------- app ---------- */
+function App(){
+  const [screen,setScreen]=useState('welcome'); // welcome, menu, story, game, minigame, tournament
+  const [theme,setTheme]=useState('light');
+  const [name,setName]=useState('');
+  const [sound,setSound]=useState(true);
+
+  // progress
+  const [lvl,setLvl]=useState(1);
+  const [lives,setLives]=useState(START_LIVES);
+  const [score,setScore]=useState(0);
+  const [xp,setXp]=useState(0);
+  const [coins,setCoins]=useState(100);
+  const [completed,setCompleted]=useState([]);
+  const [stars,setStars]=useState({});
+  const [ach,setAch]=useState([]);
+  const [streak,setStreak]=useState(0); // daily streak (demo)
+  const [perfect,setPerfect]=useState(0); // consecutive correct
+  const [season,setSeason]=useState(1);
+  const [seasonProg,setSeasonProg]=useState(0);
+
+  // game round
+  const [question,setQuestion]=useState(null);
+  const [time,setTime]=useState(60);
+  const [selected,setSelected]=useState(null);
+  const [msg,setMsg]=useState(null); // {type:'ok'|'err',text}
+  const [showExp,setShowExp]=useState(false);
+  const [elim,setElim]=useState([]); // eliminated choices
+
+  // powerups
+  const [bag,setBag]=useState({}); // id->count
+  const [shield,setShield]=useState(0);
+
+  // modals
+  const [showShop,setShowShop]=useState(false);
+  const [showAch,setShowAch]=useState(false);
+  const [showSettings,setShowSettings]=useState(false);
+  const [showParent,setShowParent]=useState(false);
+  const [showTournament,setShowTournament]=useState(false);
+  const [showMini,setShowMini]=useState(false);
+
+  // practice/minigame
+  const [practiceCount,setPracticeCount]=useState(0);
+  const [mode,setMode]=useState('story'); // story | practice
+
+  const timRef=useRef(null);
+
+  // load
+  useEffect(()=>{
+    const s=localStorage.getItem(STORAGE);
+    if(s){
+      try{
+        const d=JSON.parse(s);
+        setTheme(d.theme||'light');setName(d.name||'');setScreen(d.name?'menu':'welcome');
+        setLvl(d.lvl||1);setLives(d.lives??START_LIVES);setScore(d.score||0);setXp(d.xp||0);setCoins(d.coins||100);
+        setCompleted(d.completed||[]);setStars(d.stars||{});setAch(d.ach||[]);setStreak(d.streak||0);
+        setSeason(d.season||1);setSeasonProg(d.seasonProg||0);setPracticeCount(d.practiceCount||0);
+        setBag(d.bag||{});setShield(d.shield||0);
+      }catch(e){}
+    }
+  },[]);
+  // save
+  useEffect(()=>{
+    if(!name)return;
+    localStorage.setItem(STORAGE,JSON.stringify({theme,name,lvl,lives,score,xp,coins,completed,stars,ach,streak,season,seasonProg,practiceCount,bag,shield}));
+  },[theme,name,lvl,lives,score,xp,coins,completed,stars,ach,streak,season,seasonProg,practiceCount,bag,shield]);
+
+  // theme
+  useEffect(()=>{document.documentElement.setAttribute('data-theme',theme)},[theme]);
+
+  // timer
+  useEffect(()=>{
+    if(screen==='game'&&question&&!selected){
+      timRef.current=setInterval(()=>setTime(t=>{ if(t<=1){timeout(); return 60;} return t-1; }),1000);
+      return()=>clearInterval(timRef.current);
+    }
+  },[screen,question,selected]);
+
+  /* -------- core actions -------- */
+  const start=(username)=>{setName(username);setScreen('menu');sound&&playTone('power')};
+  const beginLevel=(id)=>{
+    const q=genQuestion(id);
+    setQuestion(q);setTime(q.boss?75:60);setSelected(null);setMsg(null);setElim([]);setShowExp(false);setMode('story');
+    setScreen('game'); if(q.boss){sound&&playTone('boss');bossMusic(true);} else bossMusic(false);
+  };
+  const beginPractice=()=>{
+    const id=rand(1,Math.max(1,lvl));const q=genQuestion(id);
+    setQuestion({...q,boss:false});setTime(45);setSelected(null);setMsg(null);setElim([]);setShowExp(false);setMode('practice');setScreen('game');bossMusic(false);
+  };
+  const answer=(choice,evt)=>{
+    if(selected!=null)return; clearInterval(timRef.current); setSelected(choice);
+    const correct = choice===question.answer;
+    if(correct){
+      sound&&playTone('correct'); const bonus=Math.floor(time/2);
+      const pts=(question.boss?200:60)+bonus; setScore(s=>s+pts); setXp(x=>x+question.xp); setCoins(c=>c+question.coins); setPerfect(p=>p+1); confetti(); if(evt) burst(evt.clientX,evt.clientY,'✨');
+      unlockChecks({onBoss:question.boss,levelId:question.levelId});
+      if(mode==='practice') setPracticeCount(p=>p+1);
+      if(mode==='story' && !completed.includes(question.levelId)){
+        setCompleted(c=>[...c,question.levelId]); const st=time>40?3:time>20?2:1; setStars(s=>({...s,[question.levelId]:st}));
+        if(question.levelId===lvl) setLvl(l=>clamp(l+1,1,MAX_LEVEL));
+      }
+      setMsg({type:'ok',text:`✅ Doğru! +${pts} puan, +${question.xp} XP, +${question.coins} 🪙`});
+      setTimeout(()=>{setScreen('menu');bossMusic(false);setMsg(null)},1400);
+    }else{
+      // shield?
+      if(shield>0){ setShield(n=>n-1); setMsg({type:'err',text:'🛡️ Kalkan seni korudu!'}); sound&&playTone('power'); setSelected(null); return; }
+      sound&&playTone('wrong'); setLives(l=>Math.max(0,l-1)); setPerfect(0); setShowExp(true);
+      setMsg({type:'err',text:`❌ Yanlış! Doğru: ${String(question.answer)}`});
+      setTimeout(()=>{ if(lives<=1){setLives(START_LIVES);} setScreen('menu');bossMusic(false);setMsg(null) },1600);
+    }
+  };
+  const timeout=()=>{setLives(l=>Math.max(0,l-1)); sound&&playTone('wrong'); setPerfect(0); setMsg({type:'err',text:'⏰ Süre doldu!'}); setTimeout(()=>{ if(lives<=1){setLives(START_LIVES);} setScreen('menu');bossMusic(false);setMsg(null)},1200);};
+
+  /* -------- powerups -------- */
+  const usePower=(id)=>{
+    if(!bag[id])return; setBag(b=>({...b,[id]:b[id]-1})); sound&&playTone('power');
+    if(id==='50-50'){ const wrong=question.choices.filter(c=>c!==question.answer); setElim(shuffle(wrong).slice(0,2)); }
+    if(id==='freeze'){ setTime(t=>t+30); }
+    if(id==='skip'){ setScreen('menu'); }
+    if(id==='shield'){ setShield(s=>s+1); }
+  };
+  const buyPower=(id,cost)=>{ if(coins<cost)return; setCoins(c=>c-cost); setBag(b=>({...b,[id]:(b[id]||0)+1})); sound&&playTone('coin'); };
+
+  /* -------- achievements / season -------- */
+  function unlockChecks({onBoss,levelId}){
+    const add=(id,xpgain=0)=>{ if(ach.includes(id))return; setAch(a=>[...a,id]); setXp(x=>x+xpgain); sound&&playTone('power'); };
+    if(!ach.includes('first')) add('first',50);
+    if(onBoss && !ach.includes('boss1')) add('boss1',200);
+    if(score>=1000 && !ach.includes('score1k')) add('score1k',150);
+    if(score>=5000 && !ach.includes('score5k')) add('score5k',500);
+    if(perfect+1>=5 && !ach.includes('perfect5')) add('perfect5',250);
+    if(levelId>=10 && !ach.includes('lvl10')) add('lvl10',150);
+    if(levelId>=25 && !ach.includes('lvl25')) add('lvl25',300);
+    if(completed.includes(50) && !ach.includes('lvl50')) add('lvl50',1000);
+    // simple season progress
+    setSeasonProg(p=>{const np=Math.min(100,p+5); if(np===100){ setSeason(s=>s+1); setCoins(c=>c+100); } return np; });
+  }
+
+  /* -------- tournament (weekly demo) -------- */
+  const [board,setBoard]=useState(()=>shuffle([
+    {name:'Sen',score:0,me:true},
+    {name:'Ayşe',score:820},
+    {name:'Efe',score:640},
+    {name:'Mira',score:540},
+    {name:'Ada',score:390}
+  ]));
+  useEffect(()=>{ setBoard(b=>b.map(x=>x.me?{...x,score:score}:{...x})) },[score]);
+
+  /* -------- parent panel stats -------- */
+  const topicsAcc=React.useMemo(()=>{
+    const map={}; completed.forEach(id=>{const t=LEVELS[id-1].topic; map[t]=(map[t]||0)+1;}); return map;
+  },[completed]);
+
+  /* -------- UI blocks -------- */
+  const Top=()=>(
+    <div className="top card section">
+      <div className="brand">
+        <div className="logo">🧮</div>
+        <div>
+          <div style={{fontWeight:900}}>MathQuest Ultimate</div>
+          <div className="small mut">{name?`Merhaba, ${name}!`:'Hoş geldin'}</div>
+        </div>
+      </div>
+      <div className="stats">
+        <div className="badge b-heart">❤️ {lives}</div>
+        <div className="badge b-coin">🪙 {coins}</div>
+        <div className="badge b-xp">✨ {xp}</div>
+        {streak>0&&<div className="badge b-streak">🔥 {streak}</div>}
+        <button className="btn btn-ghost" onClick={()=>setSound(s=>!s)}>{sound?'🔊':'🔇'}</button>
+        <button className="btn btn-ghost" onClick={()=>setTheme(t=>t==='light'?'dark':'light')}>{theme==='light'?'🌞':'🌙'}</button>
+      </div>
+    </div>
+  );
+
+  /* -------- screens -------- */
+  if(screen==='welcome'){
+    return(
+      <div className="center" style={{minHeight:'100vh',padding:'16px'}}>
+        <div className="card section" style={{maxWidth:520,width:'100%'}}>
+          <div className="center" style={{fontSize:72}}>🧮</div>
+          <div className="h1 center" style={{justifyContent:'center'}}>MathQuest Ultimate</div>
+          <div className="mut center" style={{justifyContent:'center',marginBottom:12}}>Matematik macerana başla! 🚀</div>
+          <input className="tile" style={{width:'100%',padding:14,fontSize:16,marginBottom:10}} placeholder="Adını yaz..." value={name} onChange={e=>setName(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&name) start(name)}} autoFocus/>
+          <div className="row">
+            <button className={`btn ${theme==='light'?'btn-prim':'btn-sec'}`} onClick={()=>setTheme('light')}>🌈 Çocuk</button>
+            <button className={`btn ${theme==='dark'?'btn-prim':'btn-sec'}`} onClick={()=>setTheme('dark')}>🌌 Yetişkin</button>
+            <div style={{flex:1}}/>
+            <button className="btn btn-prim" disabled={!name} onClick={()=>start(name)}>Başla! 🚀</button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if(screen==='menu'){
+    return(
+      <>
+        <Top/>
+        <div className="grid">
+          <div className="tile card" onClick={()=>setScreen('story')}>
+            <div className="h1">📖 Hikaye Modu</div>
+            <div className="mut">Seviye: {lvl} / {MAX_LEVEL}</div>
+            <div className="sep"></div>
+            <div className="bar"><div className="fill" style={{width:`${(completed.length/MAX_LEVEL)*100}%`}}/></div>
+            <div className="small mut">{completed.length} seviye tamamlandı</div>
+          </div>
+          <div className="tile card" onClick={()=>{setShowMini(true)}}>
+            <div className="h1">🎮 Mini Oyun</div>
+            <div className="mut">Hafıza, Hız, Bulmaca</div>
+          </div>
+          <div className="tile card" onClick={()=>setShowTournament(true)}>
+            <div className="h1">🏆 Turnuva</div>
+            <div className="mut">Haftalık skor ve sıralama</div>
+          </div>
+          <div className="tile card" onClick={()=>setShowParent(true)}>
+            <div className="h1">👨‍👩‍👧 Ebeveyn Paneli</div>
+            <div className="mut">İstatistik ve kontroller</div>
+          </div>
+        </div>
+
+        <div className="sep"></div>
+        <div className="grid">
+          <div className="tile card" onClick={()=>setShowAch(true)}>
+            <div className="h1">🏅 Başarımlar</div>
+            <div className="mut">{ach.length}/{ACHS.length} rozet</div>
+          </div>
+          <div className="tile card" onClick={()=>setShowShop(true)}>
+            <div className="h1">🎁 Mağaza</div>
+            <div className="mut">Power-up satın al</div>
+          </div>
+          <div className="tile card" onClick={()=>setShowSettings(true)}>
+            <div className="h1">⚙️ Ayarlar</div>
+            <div className="mut">Tema, ses, isim</div>
+          </div>
+          <div className="tile card" onClick={beginPractice}>
+            <div className="h1">🧠 Pratik</div>
+            <div className="mut">{practiceCount} soru çözüldü</div>
+          </div>
+        </div>
+
+        {/* Season */}
+        <div className="sep"></div>
+        <div className="card section">
+          <div className="row" style={{justifyContent:'space-between',alignItems:'center'}}>
+            <div className="h1">🌟 Sezon {season}</div>
+            <div className="small mut">Sezon ödülü: 100 🪙</div>
+          </div>
+          <div className="bar"><div className="fill" style={{width:`${seasonProg}%`}}/></div>
+          <div className="small mut">{seasonProg}%</div>
+        </div>
+
+        {/* Shop Modal */}
+        {showShop&&(
+          <div className="modal-bg" onClick={()=>setShowShop(false)}>
+            <div className="modal card section" onClick={e=>e.stopPropagation()}>
+              <div className="row" style={{justifyContent:'space-between',alignItems:'center'}}>
+                <div className="h1">🛍️ Mağaza</div>
+                <button className="btn btn-ghost" onClick={()=>setShowShop(false)}>✖️</button>
+              </div>
+              <div className="tile" style={{margin:'10px 0',padding:12}}><b>Bakiyen:</b> {coins} 🪙</div>
+              <div className="small mut">Power-up envanteri: {Object.entries(bag).length?Object.entries(bag).map(([k,v])=>`${k}×${v}`).join(', '):'—'}</div>
+              <div className="sep"></div>
+              <div>
+                <div className="shop-item"><div>💚 Ekstra Can (+1)</div><button className="btn btn-prim" disabled={coins<50} onClick={()=>{setCoins(c=>c-50);setLives(l=>clamp(l+1,0,10));sound&&playTone('power')}}>50 🪙</button></div>
+                {POWERUPS.map(p=>(<div key={p.id} className="shop-item"><div>{p.icon} <b>{p.name}</b> <span className="mut small">— {p.desc}</span>{bag[p.id]>0&&<span className="small" style={{marginLeft:8}}>• Sahip: {bag[p.id]}</span>}</div><button className="btn btn-sec" disabled={coins<p.cost} onClick={()=>buyPower(p.id,p.cost)}>{p.cost} 🪙</button></div>))}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Achievements */}
+        {showAch&&(
+          <div className="modal-bg" onClick={()=>setShowAch(false)}>
+            <div className="modal card section" onClick={e=>e.stopPropagation()}>
+              <div className="row" style={{justifyContent:'space-between',alignItems:'center'}}>
+                <div className="h1">🏅 Başarımlar</div>
+                <button className="btn btn-ghost" onClick={()=>setShowAch(false)}>✖️</button>
+              </div>
+              <div className="grid">
+                {ACHS.map(a=>{
+                  const u=ach.includes(a.id);
+                  return <div key={a.id} className={`ach ${u?'unlock':''}`}><div style={{fontSize:28}}>{a.icon}</div><div><b>{a.name}</b></div><div className="small mut">{a.desc}</div><div className="small">+{a.xp} XP</div></div>
+                })}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Settings */}
+        {showSettings&&(
+          <div className="modal-bg" onClick={()=>setShowSettings(false)}>
+            <div className="modal card section" onClick={e=>e.stopPropagation()}>
+              <div className="row" style={{justifyContent:'space-between',alignItems:'center'}}>
+                <div className="h1">⚙️ Ayarlar</div>
+                <button className="btn btn-ghost" onClick={()=>setShowSettings(false)}>✖️</button>
+              </div>
+              <div className="tile" style={{padding:12}}>
+                <div><b>İsim</b></div>
+                <input className="tile" style={{width:'100%',padding:10,marginTop:6}} value={name} onChange={e=>setName(e.target.value)}/>
+              </div>
+              <div className="row" style={{alignItems:'center',justifyContent:'space-between'}}>
+                <div className="tile" style={{padding:12,flex:1}}>
+                  <div><b>Tema</b></div>
+                  <div className="row" style={{marginTop:8}}>
+                    <button className={`btn ${theme==='light'?'btn-prim':'btn-sec'}`} onClick={()=>setTheme('light')}>🌈 Çocuk</button>
+                    <button className={`btn ${theme==='dark'?'btn-prim':'btn-sec'}`} onClick={()=>setTheme('dark')}>🌌 Yetişkin</button>
+                  </div>
+                </div>
+                <div className="tile" style={{padding:12}}>
+                  <div><b>Ses</b></div>
+                  <label className="switch" style={{marginTop:8}}><input type="checkbox" checked={sound} onChange={e=>setSound(e.target.checked)}/><span className="small">{sound?'Açık':'Kapalı'}</span></label>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Parent Panel */}
+        {showParent&&(
+          <div className="modal-bg" onClick={()=>setShowParent(false)}>
+            <div className="modal card section" onClick={e=>e.stopPropagation()}>
+              <div className="row" style={{justifyContent:'space-between',alignItems:'center'}}>
+                <div className="h1">👨‍👩‍👧 Ebeveyn Paneli</div>
+                <button className="btn btn-ghost" onClick={()=>setShowParent(false)}>✖️</button>
+              </div>
+              <div className="grid">
+                <div className="tile"><b>Toplam Puan:</b> {score}</div>
+                <div className="tile"><b>XP:</b> {xp}</div>
+                <div className="tile"><b>Tamamlanan Seviye:</b> {completed.length}</div>
+                <div className="tile"><b>Doğruluk:</b> {(Math.min(100,Math.round((completed.length/(completed.length+Math.max(1,(MAX_LEVEL-completed.length))))*100)))}%</div>
+              </div>
+              <div className="sep"></div>
+              <div className="tile">
+                <div className="h1" style={{fontSize:18}}>Konu Dağılımı</div>
+                <div className="row small" style={{marginTop:8,flexWrap:'wrap',gap:6}}>
+                  {Object.keys(topicsAcc).length?Object.entries(topicsAcc).map(([k,v])=><span key={k} className="badge" style={{background:'rgba(148,163,184,.2)'}}>{k}: {v}</span>):<span className="mut small">Henüz seviye tamamlanmadı.</span>}
+                </div>
+              </div>
+              <div className="sep"></div>
+              <div className="tile row" style={{justifyContent:'space-between',alignItems:'center'}}>
+                <div><b>Ebeveyn Kodu:</b> 2486</div>
+                <div className="switch"><input type="checkbox" checked={!sound} onChange={e=>setSound(!e.target.checked)}/><span className="small">Sessiz Mod</span></div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Mini Games */}
+        {showMini&&(
+          <MiniGames onClose={()=>setShowMini(false)} addScore={(n)=>setScore(s=>s+n)} sound={sound}/>
+        )}
+
+        {/* Tournament */}
+        {showTournament&&(
+          <div className="modal-bg" onClick={()=>setShowTournament(false)}>
+            <div className="modal card section" onClick={e=>e.stopPropagation()}>
+              <div className="row" style={{justifyContent:'space-between',alignItems:'center'}}>
+                <div className="h1">🏆 Haftalık Turnuva</div>
+                <button className="btn btn-ghost" onClick={()=>setShowTournament(false)}>✖️</button>
+              </div>
+              <div className="tile small mut">Skorlar her Pazartesi (09:00) sıfırlanır.</div>
+              <div className="sep"></div>
+              <table style="width:100%;border-collapse:collapse">
+                <thead><tr className="small mut"><th style="text-align:left;padding:6px">Oyuncu</th><th style="text-align:right;padding:6px">Skor</th></tr></thead>
+                <tbody>
+                  {board.sort((a,b)=>b.score-a.score).map((p,i)=>(
+                    <tr key={p.name} className="tile" style={{display:'table-row'}}>
+                      <td style="padding:6px"><b>{i+1}. {p.name}{p.me?' (Sen)':''}</b></td>
+                      <td style="padding:6px;text-align:right">{p.score}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              <div className="sep"></div>
+              <button className="btn btn-prim" onClick={()=>{const add=rand(50,120);setScore(s=>s+add);sound&&playTone('coin')}}>Hızlı Etkinlik (+rastgele skor)</button>
+            </div>
+          </div>
+        )}
+      </>
+    );
+  }
+
+  if(screen==='story'){
+    const windowLevels=LEVELS.slice(0,MAX_LEVEL);
+    return(
+      <>
+        <Top/>
+        <div className="card section">
+          <div className="row" style={{justifyContent:'space-between',alignItems:'center'}}>
+            <div className="h1">📖 Hikaye — {completed.length}/{MAX_LEVEL}</div>
+            <button className="btn btn-sec" onClick={()=>setScreen('menu')}>← Menü</button>
+          </div>
+          <div className="levels" style={{marginTop:10}}>
+            {windowLevels.map(L=>{
+              const lock=L.id>lvl+1; // bir seviye öteye kadar açık
+              const done=completed.includes(L.id);
+              return(
+                <div key={L.id} className={`lv ${done?'done':''} ${L.id===lvl?'curr':''}`} onClick={()=>!lock&&beginLevel(L.id)} style={{position:'relative',opacity:lock?.6:1,cursor:lock?'not-allowed':'pointer'}}>
+                  {L.boss&&<div className="boss">BOSS</div>}
+                  <div className="big">{L.icon}</div>
+                  <div className="t">{L.title}</div>
+                  <div className="s">{L.topic}</div>
+                  {stars[L.id]&&<div className="small center" style={{gap:4,marginTop:6}}>{"⭐".repeat(stars[L.id])}</div>}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </>
+    );
+  }
+
+  if(screen==='game' && question){
+    return(
+      <>
+        <Top/>
+        <div className={`card qcard ${question.boss?'boss':''}`}>
+          <div className="row" style={{justifyContent:'space-between',alignItems:'center'}}>
+            <div className="qtitle">{question.boss?'👑 BOSS — ':''}Seviye {question.levelId} • {LEVELS[question.levelId-1].title}</div>
+            <div className="row">
+              <div className="badge">⏱️ {time}s</div>
+              <div className="badge">🛡️ {shield}</div>
+            </div>
+          </div>
+          <div className="qvis">{question.text}</div>
+          <div className="choices">
+            {question.choices.map((c,i)=>{
+              const isElim = elim.includes(c);
+              return(
+                <button key={i} className={`choice ${isElim?'elim':''}`} disabled={selected!=null || isElim} onClick={(e)=>answer(c,e)}>
+                  {String(c)}
+                </button>
+              );
+            })}
+          </div>
+          <div className="row" style={{justifyContent:'center',gap:8,marginTop:6}}>
+            {POWERUPS.map(p=>
+              <button key={p.id} className="btn btn-sec" disabled={!bag[p.id]} title={`${p.desc} • Kalan: ${bag[p.id]||0}`} onClick={()=>usePower(p.id)}>
+                {p.icon} {p.name} {bag[p.id]?`×${bag[p.id]}`:''}
+              </button>
+            )}
+          </div>
+          {msg&&<div className={`msg ${msg.type==='ok'?'ok':'err'}`} style={{marginTop:10}}>{msg.text}</div>}
+          {showExp&&(
+            <div className="tile" style={{marginTop:10}}>
+              <b>Çözüm:</b> {question.explanation}
+              <ul className="small">{question.steps.map((s,i)=><li key={i}>• {s}</li>)}</ul>
+            </div>
+          )}
+          <div className="row" style={{justifyContent:'space-between',marginTop:10}}>
+            <button className="btn btn-sec" onClick={()=>{setScreen('menu');bossMusic(false)}}>← Menü</button>
+            <div className="row">
+              <button className="btn btn-ghost" onClick={()=>setShowExp(s=>!s)}>📘 Açıklama</button>
+              <button className="btn btn-prim" onClick={()=>beginPractice()}>🧠 Pratik</button>
+            </div>
+          </div>
+        </div>
+      </>
+    );
+  }
+
+  return null;
+}
+
+/* ---------- Mini Games Modal (3 simple games) ---------- */
+function MiniGames({onClose,addScore,sound}){
+  const [tab,setTab]=useState('memory'); // memory | speed | puzzle
+  return(
+    <div className="modal-bg" onClick={onClose}>
+      <div className="modal card section" onClick={e=>e.stopPropagation()}>
+        <div className="row" style={{justifyContent:'space-between',alignItems:'center'}}>
+          <div className="h1">🎮 Mini Oyunlar</div>
+          <button className="btn btn-ghost" onClick={onClose}>✖️</button>
+        </div>
+        <div className="row">
+          <button className={`btn ${tab==='memory'?'btn-prim':'btn-sec'}`} onClick={()=>setTab('memory')}>🧠 Hafıza</button>
+          <button className={`btn ${tab==='speed'?'btn-prim':'btn-sec'}`} onClick={()=>setTab('speed')}>⚡ Hız</button>
+          <button className={`btn ${tab==='puzzle'?'btn-prim':'btn-sec'}`} onClick={()=>setTab('puzzle')}>🧩 Bulmaca</button>
+        </div>
+        <div className="sep"></div>
+        {tab==='memory'&&<MemoryGame onWin={(pts)=>{addScore(pts); sound&&playTone('coin');}}/>}
+        {tab==='speed'&&<SpeedGame onWin={(pts)=>{addScore(pts); sound&&playTone('coin');}}/>}
+        {tab==='puzzle'&&<PuzzleGame onWin={(pts)=>{addScore(pts); sound&&playTone('coin');}}/>}
+      </div>
+    </div>
+  );
+}
+
+function MemoryGame({onWin}){
+  const [cards,setCards]=useState(()=>shuffle(['2','2','3','3','5','5','7','7']).map((v,i)=>({id:i,v,open:false,done:false})));
+  const [sel,setSel]=useState([]);
+  useEffect(()=>{
+    if(sel.length===2){
+      const [a,b]=sel;
+      if(cards[a].v===cards[b].v){
+        setCards(cs=>cs.map((c,i)=>sel.includes(i)?{...c,done:true}:c));
+        setSel([]); if(cards.filter(x=>!x.done).length===2) onWin(120);
+      }else{
+        setTimeout(()=>{ setCards(cs=>cs.map((c,i)=>sel.includes(i)?{...c,open:false}:c)); setSel([]); },400);
+      }
+    }
+  },[sel]);
+  return(
+    <div>
+      <div className="mut small" style={{marginBottom:6}}>Eşleri bul — tümünü tamamla (+120)</div>
+      <div className="levels">
+        {cards.map((c,i)=>(
+          <div key={c.id} className="lv" style={{textAlign:'center',padding:20,background:c.done?'rgba(52,211,153,.2)':c.open?'rgba(59,130,246,.2)':'rgba(148,163,184,.12)'}} onClick={()=>{ if(c.done||c.open||sel.length===2) return; setCards(cs=>cs.map((x,j)=>j===i?{...x,open:true}:x)); setSel(s=>[...s,i]); }}>
+            <div className="big">{c.open||c.done?c.v:'❓'}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+function SpeedGame({onWin}){
+  const [a]=useState(rand(10,40)),[b]=useState(rand(10,40));
+  const [ans,setAns]=useState(''); const [t,setT]=useState(12);
+  useEffect(()=>{const id=setInterval(()=>setT(x=>x<=1?(clearInterval(id),0):x-1),1000);return()=>clearInterval(id)},[]);
+  const ok=Number(ans)===a+b;
+  return(
+    <div>
+      <div className="mut small">Süre: {t}s — {a}+{b}=? (Doğruysa +80)</div>
+      <div className="row" style={{marginTop:8}}>
+        <input className="tile" style={{padding:10}} value={ans} onChange={e=>setAns(e.target.value)} placeholder="Cevap"/>
+        <button className="btn btn-prim" disabled={!ok||t===0} onClick={()=>onWin(80)}>Gönder</button>
+      </div>
+    </div>
+  );
+}
+function PuzzleGame({onWin}){
+  const [seq]=useState(()=>{const start=rand(2,6);return [start,start+2,start+4,start+6]});
+  const [ans,setAns]=useState('');
+  const ok=Number(ans)===seq[3]+2;
+  return(
+    <div>
+      <div className="mut small">Deseni tamamla: {seq.slice(0,3).join(', ')}, {seq[3]}, ? (Doğruysa +60)</div>
+      <div className="row" style={{marginTop:8}}>
+        <input className="tile" style={{padding:10}} value={ans} onChange={e=>setAns(e.target.value)} placeholder="?"/>
+        <button className="btn btn-prim" disabled={!ok} onClick={()=>onWin(60)}>Tamamla</button>
+      </div>
+    </div>
+  );
+}
+
+/* ---------- render ---------- */
+const root = ReactDOM.createRoot(document.getElementById('root'));
+root.render(<App/>);
+</script>
+</body>
+</html>
